@@ -1,0 +1,20 @@
+# --- Copyrighted game data: never commit ---
+/game/
+/sptr/assets
+/sptr/image.bin
+*.xex
+*.xwb
+*.xsb
+*.wmv
+# Recompiled C++ is derived from the game's code; regenerate with setup.ps1
+/sptr/generated/default/
+
+# --- Downloaded / build output ---
+/tools/rexglue/
+/sptr/out/
+/shots/
+/dist/
+/refs/
+
+# --- Logs & scratch ---
+*.log
