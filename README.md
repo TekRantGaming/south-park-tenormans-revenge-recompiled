@@ -103,7 +103,7 @@ The download contains only this port. **No game files are included**: they come 
 
 ### Which files you need
 
-The port is made for the Xbox 360 Xbox Live Arcade game. It was never released on PC. Only the game itself is needed: there is no title update, and the game's only add-ons on Xbox Live were avatar items (T-shirts, costumes and props for your Xbox avatar), which the game doesn't use.
+The port is made for the Xbox 360 Xbox Live Arcade game. It was never released on PC. Only the game itself is needed: there is no title update and no gameplay DLC. The add-ons sold for it on Xbox Live were avatar items (T-shirts, costumes and props for your Xbox avatar), which have no effect on PC, so the launcher doesn't ask for them.
 
 | | |
 | --- | --- |
