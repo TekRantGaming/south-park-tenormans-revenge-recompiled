@@ -1,7 +1,7 @@
 // South Park: Tenorman's Revenge for PC: the Xbox Live Arcade game
 // (default.xex 0.0.0.1), recompiled with the ReXGlue SDK v0.12.0.
 //
-// TRG Launcher 3.0 (../launcher) installs the player's game and DLC, prepares
+// TRG Launcher 3.0 (../launcher) installs the player's game, prepares
 // the shaders and starts this program with
 //   --sptr_from_launcher=true --app.root=<games/south_park_tr> --game_data_root=<.../game>
 // It also runs on its own: the settings file, saves, logs and shader cache stay
@@ -23,7 +23,6 @@
 
 #include "achievement_chime.h"
 #include "achievements_export.h"
-#include "addons.h"
 #include "generated/default/south_park_tr_init.h"
 #include "hotkeys.h"
 #include "paths.h"
@@ -107,7 +106,6 @@ class SouthParkTrApp : public rex::app::TitleApp {
       sptr::AddHotkeys(GetUI(), *registry_);
     }
     sptr::PrepareShaderCache();
-    sptr::MountInstalledDlc(game);
     if (sptr::PreparingShaders()) {
       (void)registry_->SetText("apu.mute", "true");  // the shader screen is silent
       sptr::BeginShaderPreparation();

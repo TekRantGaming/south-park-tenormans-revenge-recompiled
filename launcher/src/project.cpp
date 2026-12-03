@@ -30,7 +30,6 @@
 
 namespace {
 
-using trg::launcher3::DlcInfo;
 using trg::launcher3::ExtraChoice;
 using trg::launcher3::ExtraSection;
 using trg::launcher3::ExtraToggle;

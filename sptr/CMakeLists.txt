@@ -22,7 +22,6 @@ set(SPTR_HOST_SOURCES
     src/achievements_export.cpp
     src/launcher_link.cpp
     src/shader_prepare.cpp
-    src/addons.cpp
     src/achievement_chime.cpp
     src/recomp_achievements.cpp
 )

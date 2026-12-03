@@ -27,8 +27,8 @@ run_unit() {  # <working dir> <log> <env...> -- <program> <args...>
 wait_unit() {  # <max seconds>
   for i in $(seq 1 "$1"); do systemctl --user is-active --quiet south_park_tr-test || return 0; sleep 1; done; return 1
 }
-stop_unit() {
-  pkill -TERM -f 'usr/bin/south_park_tr(_game)?( |$)' 2>/dev/null
+stop_unit() {  # only the processes of this unit: never a game the player started
+  systemctl --user kill --signal=TERM south_park_tr-test 2>/dev/null
   wait_unit 15 || systemctl --user stop south_park_tr-test
 }
 mkdir -p "$T/xdg"
