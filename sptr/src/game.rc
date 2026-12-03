@@ -1,0 +1,29 @@
+#include <winver.h>
+
+1 ICON "../../launcher/src/icon.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION SPTR_VERSION_COMMAS
+PRODUCTVERSION SPTR_VERSION_COMMAS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080904B0"
+    BEGIN
+      VALUE "CompanyName", "TekRantGaming"
+      VALUE "FileDescription", "South Park: Tenorman's Revenge Recompiled"
+      VALUE "FileVersion", SPTR_VERSION
+      VALUE "ProductName", "South Park: Tenorman's Revenge Recompiled"
+      VALUE "ProductVersion", SPTR_VERSION
+      VALUE "InternalName", "south_park_tr_game"
+      VALUE "LegalCopyright", "Copyright (C) 2026 TekRantGaming. South Park: Tenorman's Revenge (C) 2012 South Park Digital Studios."
+      VALUE "OriginalFilename", "south_park_tr_game.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0809, 1200
+  END
+END

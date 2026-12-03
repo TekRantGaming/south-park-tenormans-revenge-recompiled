@@ -1,63 +1,85 @@
 <#
 .SYNOPSIS
   One-time setup: downloads the ReXGlue SDK, extracts your South Park: Tenorman's
-  Revenge Xbox Live Arcade package and generates the recompiled C++.
+  Revenge Xbox Live Arcade package and generates the recompiled C++ sources.
 
 .EXAMPLE
-  .\setup.ps1 -Package "D:\Xbox 360\Content\0000000000000000\58410B80\000D0000\<package file>"
-  then: sptr\build.bat
+  .\setup.ps1 -Package "D:\Xbox 360\Content\0000000000000000\58410B80\000D0000\0E8CE545..."
+  then: sptr\build.bat sptr-release   and   launcher\build.bat Release
+
+.EXAMPLE
+  .\setup.ps1 -Package "..." -Linux
+  also downloads the SDK's Linux build, for tools/linux/build_linux.sh (in Linux or WSL)
 #>
 param(
-    # Path to your own South Park: Tenorman's Revenge XBLA package (STFS "LIVE" file).
-    [Parameter(Mandatory = $true)][string]$Package
+    # Path to your own South Park: Tenorman's Revenge Xbox Live Arcade package (STFS "LIVE" file).
+    [Parameter(Mandatory = $true)][string]$Package,
+    # Also download the SDK's Linux build (tools\rexglue\linux-amd64).
+    [switch]$Linux
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$sdkVersion = '0.10.0'
+$sdkVersion = '0.12.0'
 $sdkDir = Join-Path $root 'tools\rexglue'
 $rexglue = Join-Path $sdkDir 'win-amd64\bin\rexglue.exe'
 $game = Join-Path $root 'game'
 $assets = Join-Path $root 'sptr\assets'
 
-# 1. ReXGlue SDK (prebuilt release)
-if (-not (Test-Path $rexglue)) {
-    $zip = Join-Path $env:TEMP "rexglue-sdk-$sdkVersion-win-amd64.zip"
-    $url = "https://github.com/rexglue/rexglue-sdk/releases/download/v$sdkVersion/rexglue-sdk-$sdkVersion-win-amd64.zip"
-    Write-Host "Downloading ReXGlue SDK $sdkVersion..."
-    Invoke-WebRequest -Uri $url -OutFile $zip
+# 1. ReXGlue SDK (prebuilt release), unpacked into tools\rexglue\<platform>. A folder from another SDK version is
+#    replaced: sptr\CMakeLists.txt asks for exactly this one.
+function Get-Sdk([string]$platform) {
+    $dir = Join-Path $sdkDir $platform
+    $stamp = Join-Path $dir 'sdk-version.txt'
+    if ((Test-Path $stamp) -and (Get-Content $stamp -Raw).Trim() -eq $sdkVersion) { return }
+    New-Item -ItemType Directory -Force $sdkDir | Out-Null
+    $name = "rexglue-sdk-$sdkVersion-$platform.zip"
+    $zip = Join-Path $sdkDir $name
+    Write-Host "Downloading ReXGlue SDK $sdkVersion ($platform)..."
+    Invoke-WebRequest -Uri "https://github.com/rexglue/rexglue-sdk/releases/download/v$sdkVersion/$name" -OutFile $zip
+    if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
     Expand-Archive -Path $zip -DestinationPath $sdkDir -Force
+    Remove-Item $zip
+    Set-Content -Path $stamp -Value $sdkVersion -Encoding ascii
 }
+Get-Sdk 'win-amd64'
+if ($Linux) { Get-Sdk 'linux-amd64' }
 
-# 1b. Swap in the clean rexruntime.dll. The official v0.10.0 build is an antivirus
-#     false positive (Trojan:Win32/Wacatac.B!ml, rexglue/rexglue-sdk#485); this one is
-#     built from the same v0.10.0 source, unmodified. Builds copy it next to the exe.
-$officialHash = 'E359209FB2B0570E693C966D4C1D99A82465D36EF70D033833FAE56ADB2F1B7A'
-$cleanHash = 'E87C3555602C41B18579EF8932639F7AFC9324B0CA448F6E7608010D10EDBBC3'
-$cleanDll = Join-Path $root 'tools\rexruntime-fix\rexruntime.dll'
-$sdkDll = Join-Path $sdkDir 'win-amd64\bin\rexruntime.dll'
-if ((Get-FileHash $cleanDll -Algorithm SHA256).Hash -ne $cleanHash) { throw "tools\rexruntime-fix\rexruntime.dll is not the expected file" }
-$current = (Get-FileHash $sdkDll -Algorithm SHA256).Hash
-if ($current -eq $officialHash) {
-    Copy-Item $sdkDll "$sdkDll.official-v$sdkVersion" -Force
-    Copy-Item $cleanDll $sdkDll -Force
-    Write-Host "Using the clean rexruntime.dll (antivirus false-positive fix)."
-} elseif ($current -ne $cleanHash) {
-    Write-Warning "Unexpected rexruntime.dll in the SDK; leaving it as is."
-}
-
-# 2. Extract the package into game/ and link it as sptr/assets (skipped if already there)
+# 2. Extract the package into game\ and link it as sptr\assets (skipped if already there).
 if (-not (Test-Path (Join-Path $game 'default.xex'))) {
     Write-Host "Extracting $Package -> $game"
     & (Join-Path $root 'tools\extract_stfs.ps1') -Package $Package -OutDir $game
 }
-$xex = Join-Path $game 'default.xex'
-if (-not (Test-Path $xex)) { throw "default.xex not found after extraction" }
-if ((Get-Item $xex).Length -ne 3870720) {
-    throw "default.xex is not the supported version (0.0.0.1, 3,870,720 bytes). Title updates are not supported."
-}
+if (-not (Test-Path (Join-Path $game 'default.xex'))) { throw "default.xex not found after extraction" }
 if (-not (Test-Path $assets)) { cmd /c mklink /J "$assets" "$game" | Out-Null }
 
-# 3. Generate recompiled sources (rexglue logs to stderr; judge by exit code)
+# 2b. The port (hooks, addresses, overrides.toml) is made for one exact default.xex: the Xbox Live Arcade release,
+#     version 0.0.0.1. Another revision would translate but crash in confusing ways, so stop here instead.
+$xexSize = 3870720
+$xexCrc32 = [Convert]::ToUInt32('1F353EBD', 16)
+$xex = Get-Item (Join-Path $game 'default.xex')
+if (-not ('SptrCrc32' -as [type])) {
+    Add-Type -TypeDefinition @'
+public static class SptrCrc32 {
+    public static uint Of(string path) {
+        var table = new uint[256];
+        for (uint i = 0; i < 256; i++) { uint c = i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; table[i] = c; }
+        uint crc = 0xFFFFFFFFu;
+        foreach (byte b in System.IO.File.ReadAllBytes(path)) crc = table[(crc ^ b) & 0xFF] ^ (crc >> 8);
+        return crc ^ 0xFFFFFFFFu;
+    }
+}
+'@
+}
+$crc = [SptrCrc32]::Of($xex.FullName)
+if ($xex.Length -ne $xexSize -or $crc -ne $xexCrc32) {
+    $found = "default.xex: {0} bytes, CRC32 {1:X8}" -f $xex.Length, $crc
+    $wanted = "{0} bytes, CRC32 {1:X8}" -f $xexSize, $xexCrc32
+    throw "This package has a different version of South Park: Tenorman's Revenge ($found). The port needs the Xbox Live Arcade release, version 0.0.0.1 ($wanted)."
+}
+Write-Host ("default.xex is the supported version (CRC32 {0:X8})." -f $crc)
+
+# 3. Generate the recompiled sources (rexglue logs to stderr; judge by exit code). The build runs codegen again
+#    whenever its inputs change (sptr\CMakeLists.txt).
 $ErrorActionPreference = 'Continue'
 Push-Location (Join-Path $root 'sptr')
 try {
@@ -66,4 +88,4 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "codegen failed ($LASTEXITCODE)" }
 } finally { Pop-Location; $ErrorActionPreference = 'Stop' }
 
-Write-Host "`nDone. Build with: sptr\build.bat   Run with: sptr\run.bat"
+Write-Host "`nDone. Build with: sptr\build.bat sptr-release   and   launcher\build.bat Release"

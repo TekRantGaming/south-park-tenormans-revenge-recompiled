@@ -5,6 +5,9 @@
 *.xex
 *.xwb
 *.xsb
+*.wem
+*.bnk
+*.arc
 *.wmv
 # Recompiled C++ is derived from the game's code; regenerate with setup.ps1
 /sptr/generated/default/
@@ -12,9 +15,15 @@
 # --- Downloaded / build output ---
 /tools/rexglue/
 /sptr/out/
+/launcher/build/
+/launcher/build-*/
+/launcher/*.log
 /shots/
 /dist/
 /refs/
 
 # --- Logs & scratch ---
 *.log
+
+# Player-supplied sounds (not ours to share)
+*.wav
