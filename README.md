@@ -23,6 +23,7 @@
 [![Latest release](https://img.shields.io/github/v/release/TekRantGaming/south-park-tenormans-revenge-recompiled?style=flat-square&label=release&color=f5a01a&labelColor=1a1210)](https://github.com/TekRantGaming/south-park-tenormans-revenge-recompiled/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/TekRantGaming/south-park-tenormans-revenge-recompiled/total?style=flat-square&color=b8361e&labelColor=1a1210)](https://github.com/TekRantGaming/south-park-tenormans-revenge-recompiled/releases)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Steam%20Deck-5b7a8c?style=flat-square&labelColor=1a1210)
+[![Licence](https://img.shields.io/badge/licence-GPL%203.0-6b3a4a?style=flat-square&labelColor=1a1210)](LICENSE)
 
 <br>
 
@@ -309,6 +310,14 @@ For Linux, in Linux or WSL (Ubuntu 24.04) after `setup.ps1 -Linux`: `tools/linux
 The game builds into `sptr\out\build\sptr-release` and the launcher into `launcher\build`.
 
 </details>
+
+## License
+
+The port's own source code is licensed under the [**GNU General Public License version 3**](LICENSE) (GPL 3.0 only).
+
+- **Additional permission** (section 7 of the GPL): you may combine this code with the game's recompiled code and the ReXGlue SDK, and share the result, even though they are under other licences. The GPL still applies to the port's own code.
+- The game's data, the recompiled code made from the game's executable and the ReXGlue SDK are not part of this repository and are not covered by this licence.
+- Third party code keeps its own licence: the [TRG Launcher](https://github.com/TekRantGaming/trg-launcher) (in `third_party/trg-launcher`), and the notices of everything the release is built from come with the download, in the `licenses` folders.
 
 ## Credits
 
